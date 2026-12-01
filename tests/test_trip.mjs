@@ -12,7 +12,7 @@ let S = await stored(), T = await trips();
 check(T.length === 1 && T[0].name === "오만 로드트립" && T[0].regions.join() === "oman", "v1 plans become one trip '오만 로드트립' (oman pack)");
 check(!("plans" in S) && !("planId" in S), "old top-level plans are moved, not copied");
 check(Object.values(T[0].plans).some(pl => pl.name === "옛 플랜") && Object.keys(T[0].plans).length === 6, "old plan kept, built-in courses added as plans");
-check((await tripOpts()).join("|") === "오만 로드트립|+ 새 여행 만들기", "trip picker lists the trip and '+ 새 여행 만들기'");
+check((await tripOpts()).join("|") === "오만 로드트립" && await p.isVisible("#tripNewBtn") && await p.isVisible("#tripEditBtn"), "trip picker lists the trip; '+ 새 여행' and '설정·삭제' buttons are visible");
 await openPlan(p, "옛 플랜");
 check((await nodes(p)).join() === "무스카트", "old plan opens with its point");
 await p.click("#poiBtn"); await p.waitForTimeout(100);
@@ -20,15 +20,15 @@ check(await pins() === 88, "Oman trip shows the 88 mainland attractions only");
 check((await p.$$("#days .chip.view")).length === 5, "Oman trip offers the built-in courses");
 
 // new trip: Musandam only
-await p.selectOption("#tripSel", "__new"); await p.waitForTimeout(100);
-check(await p.isVisible("#tripPanel") && (await p.textContent("#tripTitle")) === "새 여행", "'+ 새 여행 만들기' opens the trip form");
+await p.click("#tripNewBtn"); await p.waitForTimeout(100);
+check(await p.isVisible("#tripPanel") && (await p.textContent("#tripTitle")) === "새 여행", "'+ 새 여행' opens the trip form");
 await p.fill("#tripName", "무산담 캠핑");
 await p.click("#tripSave"); await p.waitForTimeout(100);
 check(await p.isVisible("#tripErr") && (await p.textContent("#tripErr")).includes("지역"), "a trip needs at least one region");
 await p.check('#tripRegions input[value="musandam"]');
 await p.click("#tripSave"); await p.waitForTimeout(500);
 check(await p.isHidden("#tripPanel"), "form closes after creating");
-check((await tripOpts())[1].startsWith("무산담 캠핑") && await p.$eval("#tripSel", s => s.options[s.selectedIndex].textContent.startsWith("무산담 캠핑")), "new trip is listed and open");
+check((await tripOpts()).length === 2 && (await tripOpts())[1].startsWith("무산담 캠핑") && await p.$eval("#tripSel", s => s.options[s.selectedIndex].textContent.startsWith("무산담 캠핑")), "new trip is listed and open");
 check((await p.$$("#days .chip.view")).length === 0 && !!(await p.$('#days [data-plan][aria-pressed="true"]')), "Musandam trip: no built-in courses, planning mode");
 check((await p.$$eval("#planSel option", e => e.map(o => o.textContent))).filter(t => !t.startsWith("+")).length === 1 && (await nodes(p)).length === 0, "new trip starts with one empty plan");
 check(await pins() === 5 && (await p.textContent("#poiCount")).trim() === "5", "Musandam trip shows only the 5 Musandam attractions");
@@ -55,7 +55,7 @@ check(await p.$eval("#tripSel", s => s.options[s.selectedIndex].textContent) ===
 
 // view mode: switching allowed, creating / editing hidden
 await p.click("#viewBtn"); await p.waitForTimeout(150);
-check(!(await tripOpts()).some(t => t.includes("새 여행")) && await p.isHidden("#tripEditBtn"), "view mode: no '+ 새 여행', no '여행 설정'");
+check(await p.isVisible("#tripNewBtn") && await p.isHidden("#tripEditBtn"), "view mode: '+ 새 여행' stays, '설정·삭제' is hidden");
 await p.click("#editBtn"); await p.waitForTimeout(150);
 
 // delete needs a second press; the last trip cannot be deleted

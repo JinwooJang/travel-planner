@@ -257,6 +257,8 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
 .keyrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .tripbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tripbtns { display: inline-flex; gap: 6px; }
+.keybtn.tripnew { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .tripsel { font: inherit; color: inherit; background: transparent; border: 0; border-bottom: 1px dashed var(--rule); padding: 0 4px 0 0; cursor: pointer; max-width: 70vw; }
 .tripsel:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tripcard .tf { display: grid; gap: 4px; margin: 0 0 12px; border: 0; padding: 0; font-size: 13px; }
@@ -436,7 +438,7 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
 <body>
 <header class="top">
   <div class="title">
-    <div class="tripbar"><h1><label for="tripSel" class="sr">여행 고르기</label><select id="tripSel" class="tripsel" title="여행(프로젝트)을 골라요. 플랜과 관광지는 여행마다 따로예요"></select></h1><button class="keybtn eo" id="tripEditBtn" type="button" title="이 여행의 이름·지역·상태를 바꾸거나 삭제해요">여행 설정</button></div>
+    <div class="tripbar"><h1><label for="tripSel" class="sr">여행 고르기</label><select id="tripSel" class="tripsel" title="여행(프로젝트)을 골라요. 플랜과 관광지는 여행마다 따로예요"></select></h1><span class="tripbtns"><button class="keybtn tripnew" id="tripNewBtn" type="button" title="새 여행(프로젝트)을 만들어요. 플랜과 관광지가 다른 여행과 따로 관리돼요">+ 새 여행</button><button class="keybtn eo" id="tripEditBtn" type="button" title="이 여행의 이름·지역·상태를 바꾸거나 여행을 삭제해요">설정·삭제</button></span></div>
     <p class="sub" id="sub">두바이 출발 · 구글 위성지도</p>
   </div>
   <div class="when" role="group" aria-label="출발 날짜와 시간">
@@ -2175,7 +2177,8 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
   // ---------- trips (projects) ----------
   function renderTripHead() {
     const opts = tripOrder().map(([id, t]) => `<option value="${id}"${id === saved.tripId ? " selected" : ""}>${esc(t.name)}${t.status === "done" && id !== saved.tripId ? " · 다녀옴" : ""}</option>`).join("");
-    $("tripSel").innerHTML = opts + (viewOnly() ? "" : `<option value="__new">+ 새 여행 만들기</option>`);
+    $("tripSel").innerHTML = opts;
+    $("tripSel").title = `여행 ${Object.keys(saved.trips).length}개 중에서 골라요. 플랜과 관광지는 여행마다 따로예요`;
     $("sub").textContent = mode === "course" && hasCourses() ? `두바이 출발 · ${course.name}` : `${regionsText(trip)} · ${TSTAT[trip.status]} · 플랜 ${Object.keys(trip.plans).length}개`;
     document.title = `${trip.name} · 여행 플래너`;
   }
@@ -2211,10 +2214,10 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
   }
   const closeTripPanel = () => { $("tripPanel").hidden = true; renderTripHead(); };
   $("tripSel").addEventListener("change", e => {
-    if (e.target.value === "__new") { e.target.value = saved.tripId; openTripPanel(null); return; }
     switchTrip(e.target.value);
   });
   $("tripEditBtn").addEventListener("click", () => openTripPanel(saved.tripId));
+  $("tripNewBtn").addEventListener("click", () => openTripPanel(null));
   $("tripCancel").addEventListener("click", closeTripPanel);
   $("tripPanel").addEventListener("keydown", e => { if (e.key === "Escape") closeTripPanel(); });
   $("tripForm").addEventListener("submit", e => {
