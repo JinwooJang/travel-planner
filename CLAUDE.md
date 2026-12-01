@@ -1,6 +1,7 @@
 # 여행 플래너 — 작업 메모
 
 - 여행(프로젝트) 단위로 관리해요. `saved.trips[id] = { name, regions, status, courses?, plans, planId, seeded, created, updated }`, 지금 여는 여행은 `saved.tripId` → 코드에서는 `trip`, 그 안의 플랜이 `plan`이에요. 플랜을 다루는 코드는 `trip.plans`/`trip.planId`를 써요(예전 `saved.plans`는 처음 열 때 "오만 로드트립" 여행으로 옮겨요).
+- 플랜은 지도 어디에서나 짜요. 지역 팩은 관광지 자료일 뿐이라 여행에 없어도 돼요(`trip.regions = []`이면 관광지 버튼을 숨기고, 지도는 두바이(`HOME`)에서 시작). 장소 검색은 범위 제한 없이 지금 지도 쪽으로만 치우쳐요. 내장 도로망은 오만·UAE뿐이라 40km 넘게 떨어진 곳은 직선 거리로 어림해요.
 - 지역 팩: `src/data/regions/<id>/{meta,pois}.json` → 빌드하면 `DATA.packs`. 국경을 따로 넘는 곳은 팩을 나눠요(무산담은 오만 본토와 다른 팩). 관광지 레이어는 `tripPois()`/`inTrip()`로 여행 지역 것만 보여요. 기본 코스·도로망(`gdata.json`)은 `courses: true` 팩(오만 본토)에 딸려 있고, 그 팩이 없는 여행에서는 `hasCourses()`가 false라 코스 칩을 숨기고 늘 직접 짜기 모드예요. 기본 코스가 플랜으로 복사되는 건 `courses: true`인 여행뿐이에요.
 
 - 화면과 로직은 전부 `src/template.html` 한 파일에 있어요. 고친 뒤 `npm run build`로 `index.html`을 다시 만들어요. `index.html`을 직접 고치지 마세요.
