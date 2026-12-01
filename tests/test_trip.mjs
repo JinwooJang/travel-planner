@@ -22,9 +22,10 @@ check((await p.$$("#days .chip.view")).length === 5, "Oman trip offers the built
 // new trip: Musandam only
 await p.click("#tripNewBtn"); await p.waitForTimeout(100);
 check(await p.isVisible("#tripPanel") && (await p.textContent("#tripTitle")) === "새 여행", "'+ 새 여행' opens the trip form");
-await p.fill("#tripName", "무산담 캠핑");
+await p.fill("#tripName", " ");
 await p.click("#tripSave"); await p.waitForTimeout(100);
-check(await p.isVisible("#tripErr") && (await p.textContent("#tripErr")).includes("지역"), "a trip needs at least one region");
+check(await p.isVisible("#tripErr") && (await p.textContent("#tripErr")).includes("이름"), "a trip needs a name");
+await p.fill("#tripName", "무산담 캠핑");
 await p.check('#tripRegions input[value="musandam"]');
 await p.click("#tripSave"); await p.waitForTimeout(500);
 check(await p.isHidden("#tripPanel"), "form closes after creating");
@@ -57,6 +58,21 @@ check(await p.$eval("#tripSel", s => s.options[s.selectedIndex].textContent) ===
 await p.click("#viewBtn"); await p.waitForTimeout(150);
 check(await p.isVisible("#tripNewBtn") && await p.isHidden("#tripEditBtn"), "view mode: '+ 새 여행' stays, '설정·삭제' is hidden");
 await p.click("#editBtn"); await p.waitForTimeout(150);
+
+// a trip without any pack: plan anywhere in the world
+await p.click("#tripNewBtn"); await p.fill("#tripName", "어디든 여행"); await p.click("#tripSave"); await p.waitForTimeout(500);
+check(await p.isHidden("#tripPanel") && (await tripOpts()).includes("어디든 여행"), "a trip can be made without choosing any region");
+check(await p.isHidden("#poictl") && (await p.textContent("#sub")).includes("지역 제한 없음"), "no pack: no attraction button, subtitle says no region limit");
+await rightClickMap(p, 37.5665, 126.978); await p.click(".ctxmenu .cx-i.primary"); await p.waitForTimeout(300);
+await rightClickMap(p, 35.1796, 129.0756); await p.click(".ctxmenu .cx-i.primary"); await p.waitForTimeout(500);
+check((await nodes(p)).length === 2 && (await p.$$(".tl .leg[data-leg]")).length === 1, "points far from Oman (Seoul → Busan) can be planned");
+const km = await p.$eval(".tl .leg[data-leg]", e => +((/([\d,]+)km/.exec(e.textContent) || [])[1] || "0").replace(/,/g, ""));
+check(km > 300 && km < 700, `Seoul → Busan estimate is sensible without Oman's road network (${km} km)`);
+await p.fill("#pq", "Gyeongbokgung"); await p.click("#psearch button"); await p.waitForTimeout(200);
+check(await p.evaluate(() => !window.__text.locationRestriction), "place search is not limited to Oman/UAE");
+await p.click("#tripEditBtn"); await p.click("#tripDel"); await p.click("#tripDel"); await p.waitForTimeout(300);
+const musId2 = Object.entries((await stored()).trips).find(([, t]) => t.name === "무산담 캠핑 12월")[0];
+await p.selectOption("#tripSel", musId2); await p.waitForTimeout(300);
 
 // delete needs a second press; the last trip cannot be deleted
 await p.click("#tripEditBtn"); await p.click("#tripDel"); await p.waitForTimeout(80);

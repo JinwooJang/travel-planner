@@ -485,9 +485,9 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
 <div class="keypanel" id="tripPanel" hidden>
   <form class="keycard tripcard" id="tripForm" role="dialog" aria-modal="true" aria-labelledby="tripTitle">
     <h2 id="tripTitle">새 여행</h2>
-    <p class="fine" style="margin:0 0 12px">여행마다 플랜과 관광지가 따로 관리돼요. 국경이 다른 지역은 지역을 따로 골라요.</p>
+    <p class="fine" style="margin:0 0 12px">여행마다 플랜이 따로 관리돼요.</p>
     <label class="tf"><span>이름</span><input id="tripName" maxlength="40" autocomplete="off" required></label>
-    <fieldset class="tf"><legend>지역</legend><div id="tripRegions" class="tregs"></div></fieldset>
+    <fieldset class="tf"><legend>관광지 자료 (골라도 되고 안 골라도 돼요)</legend><p class="fine" style="margin:0 0 6px">플랜은 지도 어디에서나 짤 수 있어요. 여기서 고른 지역은 관광지 핀과 설명만 더해 줘요.</p><div id="tripRegions" class="tregs"></div></fieldset>
     <label class="tf"><span>상태</span><select id="tripStatus"></select></label>
     <p class="err" id="tripErr" hidden></p>
     <div class="keyrow"><button type="submit" id="tripSave">만들기</button><button type="button" class="mini" id="tripCancel">취소</button><span style="flex:1"></span><button type="button" class="mini" id="tripDel">여행 삭제</button></div>
@@ -614,7 +614,7 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
   }
   function builtinLeg(a, b) {   // a, b: {k?, ll}
     const end = p => { if (p.k && NET.stopNode[p.k] != null) return { node: NET.stopNode[p.k], conn: null }; const [n, d] = nearestRoadNode(p.ll); return { node: n, conn: { km: d * 1.3, min: d * 1.3 / 40 * 60 } }; };
-    const A = end(a), B = end(b), r = dijkstra(A.node, B.node);
+    const A = end(a), B = end(b), far = (A.conn && A.conn.km > 40) || (B.conn && B.conn.km > 40), r = far ? null : dijkstra(A.node, B.node);
     if (!r) { const km = hav(a.ll, b.ll) * 1.3; return { km, min: km / 40 * 60, path: [a.ll, b.ll], est: true }; }
     let km = r.km, min = r.min; const path = r.path.map(nodeLL);
     if (A.conn) { km += A.conn.km; min += A.conn.min; path.unshift(a.ll); }
@@ -718,7 +718,7 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
     if (!PlaceCls || !PlaceCls.searchByText) throw new Error("places 라이브러리를 불러오지 못했어요");
     const { places } = await PlaceCls.searchByText({
       textQuery: q, fields: ["id", "displayName", "location", "formattedAddress"],
-      locationRestriction: { north: 26.6, south: 16.0, east: 60.6, west: 51.0 }, maxResultCount: 6,
+      maxResultCount: 6, ...(map && map.getBounds && map.getBounds() ? { locationBias: map.getBounds() } : {}),   // anywhere, nearer the current view first
     });
     return (places || []).filter(x => x.location).map(x => {
       if (x.displayName) { placeNames[x.id] = x.displayName; }
@@ -758,8 +758,7 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
   function fixTrip(t) {
     t.name = String(t.name || "여행").slice(0, 40);
     t.plans = okPlans(t.plans);
-    t.regions = [...new Set(Array.isArray(t.regions) ? t.regions : [])].filter(r => packById[r]);
-    if (!t.regions.length) t.regions = [COURSE_PACK];
+    t.regions = Array.isArray(t.regions) ? [...new Set(t.regions)].filter(r => packById[r]) : [COURSE_PACK];   // [] = no reference pack, plan anywhere
     if (!TSTAT[t.status]) t.status = "plan";
     if (!Array.isArray(t.seeded)) t.seeded = [];
     if (!Object.keys(t.plans).length) { const id = newPlanId(); t.plans[id] = { name: "내 플랜", pts: [], updated: Date.now() }; t.planId = id; }
@@ -778,7 +777,8 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
   const hasCourses = () => trip.regions.includes(COURSE_PACK);   // built-in course views only make sense for trips in mainland Oman
   const inTrip = P => trip.regions.includes(P.pack);
   const tripPois = () => POIS.filter(inTrip);
-  const regionsText = t => t.regions.map(r => packById[r].ko).join(" + ");
+  const regionsText = t => t.regions.length ? t.regions.map(r => packById[r].ko).join(" + ") : "관광지 자료 없음";
+  const HOME = { center: [55.27, 25.2], zoom: 6 };   // Dubai: where an empty trip without packs starts
   let stopDays = {}, num = {};
   function computeCourse() {
     stopDays = {}; num = {}; let seq = 0;
@@ -1730,6 +1730,7 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
   function fitRegion() {   // an empty plan: show the trip's region(s)
     if (!map) return;
     const ks = trip.regions.map(r => packById[r]);
+    if (!ks.length) return;   // no pack: keep the current view
     if (ks.length === 1) { map.panTo(LL(ks[0].center)); map.setZoom(ks[0].zoom); } else fitLL(ks.map(k => k.center));
   }
   function fitView() {
@@ -1879,7 +1880,7 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
   async function runSearch(q) {
     searchQ = q.trim(); if (!searchQ) return;
     searchMsg = "찾는 중…"; searchRes = null; renderSheet(true);
-    try { searchRes = await textSearch(searchQ); searchMsg = searchRes.length ? "" : "오만·UAE 안에서 찾지 못했어요. 영어 이름으로도 찾아보세요."; }
+    try { searchRes = await textSearch(searchQ); searchMsg = searchRes.length ? "" : "찾지 못했어요. 영어 이름이나 도시 이름을 붙여서 찾아보세요."; }
     catch (err) { searchRes = []; searchMsg = "검색이 안 돼요: " + String(err && err.message || err) + " · Places API (New)가 켜져 있는지 확인하세요."; notePlacesError(err); }
     renderSheet(true); paintPlan();
   }
@@ -1916,7 +1917,7 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
     L.push(`# ${trip.name} 일정 — ${plan.name}`, "");
     L.push(`- 출발: ${dt(ps.nodes[0].dep)} / 마지막 도착: ${dt(ps.end)} (${ps.days.length}일)`);
     L.push(`- 지점 ${n}곳, 총 운전 약 ${fmtN(Math.round(ps.km))}km · ${dur(ps.drive)}`);
-    L.push(`- 시각은 오만 현지 시각(UTC+4, 두바이와 같음) 24시간제예요. 운전 시간·거리는 구글 경로 기준(교통 상황 제외)이고, "(추정)"은 내장 도로망으로 어림한 값이에요.`);
+    L.push(`- 시각은 출발지 시계 기준(두바이·오만은 UTC+4) 24시간제예요. 운전 시간·거리는 구글 경로 기준(교통 상황 제외)이고, "(추정)"은 내장 도로망으로 어림한 값이에요.`);
     const ownPads = pts.filter((q, qi) => qi > 0 && q.pad != null).length;
     if (planPad() || ownPads) L.push(`- 운전 시간에는 구글 예상 시간에 여유 ${planPad()}%를 더했어요${ownPads ? ` (구간 ${ownPads}곳은 따로 정한 여유를 썼고, 해당 줄에 표시했어요)` : ""}.`);
     L.push("", "## 날짜별 요약", "", "| 일차 | 날짜 | 운전 | 첫 출발 → 마지막 도착 | 숙박 |", "|---|---|---|---|---|");
@@ -2089,7 +2090,7 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
           <span class="out">모든 구간의 구글 예상 운전 시간에 더해요${own ? ` · 구간별로 따로 정한 곳 ${own}개` : " · 구간마다 따로 정할 수도 있어요"}</span>${own ? `<button class="mini eo" type="button" data-padreset>모두 일괄로 되돌리기</button>` : ""}</div>`; })() : ""}
       ${n >= 2 ? `<dl class="facts"><div><dt>지점</dt><dd>${n}곳</dd></div><div><dt>운전</dt><dd>약 ${fmtN(Math.round(ps.km))}km · ${dur(ps.drive)}</dd></div><div><dt>출발</dt><dd>${dt(ps.nodes[0].dep)}</dd></div><div><dt>마지막 도착</dt><dd>${dt(ps.end)}${ps.days.length > 1 ? ` (${ps.days.length}일)` : ""}</dd></div></dl>` : ""}
       ${daysTable}${srcLine(est, total)}${placesError ? `<p class="src err">장소 이름을 가져오지 못해 가까운 지명으로 표시했어요: ${esc(placesError)}. 구글 콘솔에서 Places API (New)를 켜고 키의 API 제한에도 추가하세요.</p>` : ""}
-      <form class="psearch" id="psearch"><input id="pq" type="search" value="${esc(searchQ)}" placeholder="장소 이름으로 찾기 (예: Anantara Jabal Akhdar)" aria-label="장소 검색"><button type="submit">찾기</button></form>
+      <form class="psearch" id="psearch"><input id="pq" type="search" value="${esc(searchQ)}" placeholder="장소 이름으로 찾기 · 전 세계 (예: Khasab Castle)" aria-label="장소 검색"><button type="submit">찾기</button></form>
       ${searchMsg ? `<p class="src">${esc(searchMsg)}</p>` : ""}
       ${searchRes && searchRes.length ? `<ul class="presults">${searchRes.map((r, x) => `<li><button type="button" class="pr-go" data-go="${x}"><b>${esc(r.name)}</b><small>${esc(r.addr)}</small></button><button type="button" class="mini eo" data-addr="${x}">${insertAt != null ? `${insertAt}번 뒤에 넣기` : "플랜에 추가"}</button></li>`).join("")}</ul>` : ""}
       ${hasCourses() ? `<label class="poitoggle"><input type="checkbox" data-pois${saved.showPois ? " checked" : ""}> 코스 추천 장소 핀도 지도에 보기</label>` : ""}
@@ -2179,7 +2180,8 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
     const opts = tripOrder().map(([id, t]) => `<option value="${id}"${id === saved.tripId ? " selected" : ""}>${esc(t.name)}${t.status === "done" && id !== saved.tripId ? " · 다녀옴" : ""}</option>`).join("");
     $("tripSel").innerHTML = opts;
     $("tripSel").title = `여행 ${Object.keys(saved.trips).length}개 중에서 골라요. 플랜과 관광지는 여행마다 따로예요`;
-    $("sub").textContent = mode === "course" && hasCourses() ? `두바이 출발 · ${course.name}` : `${regionsText(trip)} · ${TSTAT[trip.status]} · 플랜 ${Object.keys(trip.plans).length}개`;
+    $("sub").textContent = mode === "course" && hasCourses() ? `두바이 출발 · ${course.name}` : `${trip.regions.length ? regionsText(trip) + " 관광지" : "지역 제한 없음"} · ${TSTAT[trip.status]} · 플랜 ${Object.keys(trip.plans).length}개`;
+    $("poictl").hidden = !tripPois().length;
     document.title = `${trip.name} · 여행 플래너`;
   }
   function switchTrip(id) {
@@ -2223,7 +2225,7 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
   $("tripForm").addEventListener("submit", e => {
     e.preventDefault();
     const name = $("tripName").value.trim().slice(0, 40), regions = [...$("tripRegions").querySelectorAll("input:checked")].map(x => x.value), status = $("tripStatus").value;
-    const err = !name ? "이름을 넣어 주세요." : !regions.length ? "지역을 하나 이상 골라 주세요." : null;
+    const err = !name ? "이름을 넣어 주세요." : null;
     if (err) { $("tripErr").textContent = err; $("tripErr").hidden = false; return; }
     if (tripUI.id) {
       const t = saved.trips[tripUI.id]; Object.assign(t, { name, regions, status, updated: Date.now() });
@@ -2286,7 +2288,7 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
     legState.clear();   // estimates made before Google loaded should now be re-asked
     try { const pl = await google.maps.importLibrary("places"); PlaceCls = pl.Place || null; RankPref = pl.SearchNearbyRankPreference || null; } catch (e) { PlaceCls = null; }
     map = new maps.Map($("map"), {
-      center: LL(packById[trip.regions[0]].center), zoom: packById[trip.regions[0]].zoom, mapId: "DEMO_MAP_ID", mapTypeId: "hybrid",
+      center: LL((packById[trip.regions[0]] || HOME).center), zoom: (packById[trip.regions[0]] || HOME).zoom, mapId: "DEMO_MAP_ID", mapTypeId: "hybrid",
       mapTypeControl: true, mapTypeControlOptions: { mapTypeIds: ["hybrid", "satellite", "roadmap", "terrain"] },
       streetViewControl: false, fullscreenControl: true, clickableIcons: true, gestureHandling: "greedy",
       isFractionalZoomEnabled: true, zoomControl: !CtlPos, scrollwheel: false,     // our own +/- and wheel (finer steps) replace Google's
