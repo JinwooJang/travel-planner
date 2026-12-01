@@ -1,0 +1,108 @@
+[
+ {
+  "id": "khasab-castle",
+  "ko": "카사브 성",
+  "en": "Khasab Castle (Khasab Fort)",
+  "cat": "fort",
+  "region": "무산담",
+  "desc": "17세기 초에 지어지고 포르투갈 점령기에 보강된 해안 요새로, 네 모서리 탑과 가장 오래된 가운데 원형 탑이 특징이에요. 옛 대포와 전통 배가 전시돼 있었어요.",
+  "tips": "2026년 8월 기사 기준 복원·정비 공사로 임시 휴관 중이고, 재개관은 2027년 상반기 예정이에요. 카사브 항 바로 근처라 크루즈 앞뒤로 외관만 잠깐 보세요.",
+  "visitMin": 15,
+  "family": "휴관 중이라 외관 사진만 찍을 수 있어요",
+  "q": "Khasab Castle",
+  "ll": [
+   56.24923,
+   26.19849
+  ],
+  "src": [
+   "https://www.omanobserver.om/article/1194773/oman/khasab-fort-to-reopen-in-the-first-half-of-2027",
+   "https://experienceoman.om/destinations/musandam/khasab-fort",
+   "https://wanderlog.com/explore/85981/khasab"
+  ]
+ },
+ {
+  "id": "khasab-dhow-cruise",
+  "ko": "카사브 다우 크루즈(카사브 항)",
+  "en": "Khasab Dhow Cruise (Khasab Port departure)",
+  "cat": "sea",
+  "region": "무산담",
+  "desc": "카사브 항에서 전통 목선 다우를 타고 피오르드 같은 지형으로 유명한 무산담 협만을 도는 투어예요. 깎아지른 절벽 사이를 지나며 돌고래를 보고, 중간에 수영과 스노클링을 즐겨요.",
+  "tips": "반나절 단체 투어가 가장 흔하고 종일·전세·1박 상품도 있으니 주말엔 미리 예약하세요. 두바이에서는 RAK 쪽 알 다라(UAE)–티바트(오만) 해안 국경으로 들어가며, 주말·연휴엔 붐비니 일찍 출발하세요. 돌고래는 9~4월이 성수기예요(2024년 기사).",
+  "visitMin": 240,
+  "family": "돌고래 구경과 배 위 물놀이로 아이들 만족도가 높아요",
+  "q": "Khasab Port",
+  "ll": [
+   56.24944,
+   26.20333
+  ],
+  "src": [
+   "https://en.wikipedia.org/wiki/Port_of_Khasab",
+   "https://en.wikipedia.org/wiki/Khasab",
+   "https://againstthecompass.com/en/musandam-trip-oman/"
+  ]
+ },
+ {
+  "id": "telegraph-island",
+  "ko": "텔레그래프 섬",
+  "en": "Telegraph Island (Jazirat al Maqlab)",
+  "cat": "sea",
+  "region": "무산담",
+  "desc": "코르 아쉬 샴 협만 안의 작은 섬으로, 1864년 영국이 런던–카라치 전신선의 중계소를 세웠던 곳이에요. 혹독한 더위로 몇 년 만에 버려졌고 지금은 건물 터만 남아 있어요.",
+  "tips": "다우 크루즈의 대표 정박지라 따로 예약할 필요는 없어요. 2024년 6월부터 접안 시설과 산책로 등 관광시설 공사가 시작돼, 섬 상륙 여부는 투어 상품별로 확인하세요. 물때에 따라 상륙이 어려울 수 있어요.",
+  "visitMin": 30,
+  "family": "크루즈 중 섬 근처 바다에서 수영하는 시간이 즐거워요",
+  "q": "Telegraph Island Musandam",
+  "ll": [
+   56.34278,
+   26.19528
+  ],
+  "src": [
+   "https://en.wikipedia.org/wiki/Telegraph_Island",
+   "https://gulfconstructiononline.com/ArticleTA/422908/Oman-breaks-ground-on-historical-Telegraph-Island-project"
+  ]
+ },
+ {
+  "id": "jebel-harim",
+  "ko": "제벨 하림",
+  "en": "Jebel Harim (Jabal Al Harim)",
+  "cat": "mountain",
+  "region": "무산담",
+  "desc": "해발 2,087m로 무산담 반도에서 가장 높은 산이에요. 정상 부근까지 구불구불한 산길이 이어지며, 협곡 속 외딴 농가와 계단식 밭이 내려다보여요.",
+  "tips": "구불구불한 비포장 산길이라 카사브에서 출발하는 4x4 산악 사파리 투어로 많이 가요. 정상 약 400m 앞에서 일반인 통행이 막혀요. 멀미가 잦은 아이는 멀미약을 챙기세요.",
+  "visitMin": 180,
+  "family": "차 안에 있는 시간이 길어 멀미에 주의해야 해요",
+  "q": "Jebel Harim Musandam",
+  "ll": [
+   56.23222,
+   25.97639
+  ],
+  "approx": 1,
+  "src": [
+   "https://en.wikipedia.org/wiki/Jabal_Al_Harim",
+   "https://www.geonames.org/search.html?q=harim&country=OM",
+   "https://www-lonelyplanet-com-6c06.imagizer.com/points-of-interest/jebel-harim-pass/1613054"
+  ]
+ },
+ {
+  "id": "khor-najd",
+  "ko": "코르 나즈드 전망대",
+  "en": "Khor Najd Viewpoint & Beach",
+  "cat": "sea",
+  "region": "무산담",
+  "desc": "카사브에서 약 30km 떨어진 협만으로, 산 위 전망대에서 바다로 깊이 파고든 만과 작은 해변이 한눈에 보여요. 전망대에서 비포장길로 해변까지 내려가 쉬거나 캠핑할 수 있어요.",
+  "tips": "마지막 약 6km는 급경사와 헤어핀 커브가 있는 비포장이라 4x4를 권해요. 오후 4시가 지나면 산그늘이 지니 사진은 그 전에 찍으세요. 물이 깊고 바위가 많아 수영할 땐 조심하세요.",
+  "visitMin": 90,
+  "family": "전망은 훌륭하지만 물이 깊어 아이 물놀이는 주의해야 해요",
+  "q": "Khor Najd viewpoint",
+  "ll": [
+   56.34194,
+   26.10694
+  ],
+  "approx": 1,
+  "src": [
+   "https://www.geonames.org/search.html?q=najd&country=OM",
+   "https://www.loc.wiki/car-trails/oman-khasab-to-khor-najd-musandam-offroading-102632720",
+   "https://www.loc.wiki/hiking-trails/oman-khor-al-najd-khasab-musandam-102632681"
+  ]
+ }
+]

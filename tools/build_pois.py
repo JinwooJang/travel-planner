@@ -1,4 +1,5 @@
-"""Merge the per-region attraction research (src/data/pois-research/*.json) into src/data/pois.json."""
+"""Merge the per-region attraction research (src/data/pois-research/*.json) into the region packs:
+src/data/regions/<pack>/pois.json. Musandam has its own border crossing, so it is its own pack."""
 import json, math, sys, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 base = str(ROOT / "src/data/pois-research") + "/"
@@ -44,5 +45,12 @@ for i in range(len(out)):
         if d < 0.3: print("close:", out[i]["id"], out[j]["id"], round(d*1000), "m")
 from collections import Counter
 print(len(out), Counter(o["cat"] for o in out), Counter(o["region"] for o in out))
-json.dump(out, open(ROOT / "src/data/pois.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-print("bytes", len(json.dumps(out, ensure_ascii=False).encode()))
+# which pack each research sub-region belongs to (packs are listed in src/data/regions/<id>/meta.json)
+PACK_OF = {"무산담": "musandam"}
+packs = {}
+for o in out: packs.setdefault(PACK_OF.get(o["region"], "oman"), []).append(o)
+for pk, items_ in packs.items():
+    f = ROOT / "src/data/regions" / pk / "pois.json"
+    assert f.parent.is_dir(), f"no pack folder {f.parent}"
+    json.dump(items_, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(pk, len(items_), "bytes", len(json.dumps(items_, ensure_ascii=False).encode()))

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>오만 로드트립 플래너</title>
+<title>여행 플래너</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
@@ -254,7 +254,22 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
 .keycard ol { padding-left: 20px; margin: 8px 0 14px; display: grid; gap: 6px; }
 .keycard code { font: 600 12.5px var(--f-mono); background: var(--hover); padding: 1px 5px; border-radius: 5px; word-break: break-all; user-select: all; }
 .keycard .err { background: var(--bad-bg); color: var(--bad); border-radius: 10px; padding: 8px 12px; margin: 0 0 12px; font-size: 13px; }
-.keyrow { display: flex; gap: 8px; flex-wrap: wrap; }
+.keyrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tripbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tripsel { font: inherit; color: inherit; background: transparent; border: 0; border-bottom: 1px dashed var(--rule); padding: 0 4px 0 0; cursor: pointer; max-width: 70vw; }
+.tripsel:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tripcard .tf { display: grid; gap: 4px; margin: 0 0 12px; border: 0; padding: 0; font-size: 13px; }
+.tripcard .tf > span, .tripcard legend { font-weight: 600; color: var(--muted); padding: 0; margin-bottom: 4px; }
+.tripcard .tf input, .tripcard .tf select { border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; font: inherit; background: var(--paper); color: var(--ink); }
+.tregs { display: grid; gap: 6px; }
+.treg { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: start; border: 1px solid var(--rule); border-radius: 10px; padding: 8px 10px; cursor: pointer; }
+.treg input { margin-top: 3px; }
+.treg small { grid-column: 2; color: var(--muted); font-size: 12px; }
+.tripcard .err { background: var(--bad-bg); color: var(--bad); border-radius: 10px; padding: 8px 12px; margin: 0 0 12px; font-size: 13px; }
+.tripcard .keyrow button.mini { background: var(--panel); color: var(--ink); border: 1px solid var(--rule); padding: 8px 14px; }
+.tripcard .keyrow button.mini:disabled { opacity: .5; cursor: not-allowed; }
+#tripDel.danger, .tripcard .keyrow #tripDel.danger { background: var(--bad); color: #fff; border-color: var(--bad); }
 .keyrow input { flex: 1 1 260px; min-width: 0; border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; font: 500 13px var(--f-mono); background: var(--paper); }
 .keyrow button { border: 0; background: var(--ink); color: var(--paper); border-radius: 8px; padding: 8px 16px; font-weight: 600; cursor: pointer; }
 .keycard .fine { color: var(--muted); font-size: 12.5px; margin: 10px 0 0; }
@@ -421,7 +436,7 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
 <body>
 <header class="top">
   <div class="title">
-    <h1>오만 로드트립 플래너</h1>
+    <div class="tripbar"><h1><label for="tripSel" class="sr">여행 고르기</label><select id="tripSel" class="tripsel" title="여행(프로젝트)을 골라요. 플랜과 관광지는 여행마다 따로예요"></select></h1><button class="keybtn eo" id="tripEditBtn" type="button" title="이 여행의 이름·지역·상태를 바꾸거나 삭제해요">여행 설정</button></div>
     <p class="sub" id="sub">두바이 출발 · 구글 위성지도</p>
   </div>
   <div class="when" role="group" aria-label="출발 날짜와 시간">
@@ -439,7 +454,7 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
     <div class="pbar" id="pbar" hidden></div>
     <div class="mapctl">
     <div class="poictl" id="poictl">
-      <div class="poi-btns"><button type="button" class="vis-btn poi-on" id="poiBtn" aria-pressed="false" title="오만 주요 관광지를 지도에 켜고 꺼요">관광지 <span id="poiCount"></span></button><button type="button" class="vis-btn poi-more" id="poiMore" aria-expanded="false" aria-controls="poiPop" aria-label="관광지 종류 고르기">▾</button></div>
+      <div class="poi-btns"><button type="button" class="vis-btn poi-on" id="poiBtn" aria-pressed="false" title="이 여행 지역의 주요 관광지를 지도에 켜고 꺼요">관광지 <span id="poiCount"></span></button><button type="button" class="vis-btn poi-more" id="poiMore" aria-expanded="false" aria-controls="poiPop" aria-label="관광지 종류 고르기">▾</button></div>
       <div class="vis-pop poi-pop" id="poiPop" hidden></div>
     </div>
     <div class="vis" id="vis">
@@ -464,6 +479,18 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
   <aside class="sheet" id="sheet" aria-live="polite"></aside>
   <input type="file" id="importFile" accept=".json,application/json" hidden>
 </main>
+
+<div class="keypanel" id="tripPanel" hidden>
+  <form class="keycard tripcard" id="tripForm" role="dialog" aria-modal="true" aria-labelledby="tripTitle">
+    <h2 id="tripTitle">새 여행</h2>
+    <p class="fine" style="margin:0 0 12px">여행마다 플랜과 관광지가 따로 관리돼요. 국경이 다른 지역은 지역을 따로 골라요.</p>
+    <label class="tf"><span>이름</span><input id="tripName" maxlength="40" autocomplete="off" required></label>
+    <fieldset class="tf"><legend>지역</legend><div id="tripRegions" class="tregs"></div></fieldset>
+    <label class="tf"><span>상태</span><select id="tripStatus"></select></label>
+    <p class="err" id="tripErr" hidden></p>
+    <div class="keyrow"><button type="submit" id="tripSave">만들기</button><button type="button" class="mini" id="tripCancel">취소</button><span style="flex:1"></span><button type="button" class="mini" id="tripDel">여행 삭제</button></div>
+  </form>
+</div>
 
 <div class="keypanel" id="keypanel" hidden>
   <div class="keycard" role="dialog" aria-modal="true" aria-labelledby="keyTitle">
@@ -491,8 +518,13 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
   "use strict";
   const DATA = JSON.parse(document.getElementById("data").textContent);
   const { stops: S, days: DAYS, courses: COURSES, labels: LABELS, net: NET } = DATA;
-  // reference attractions (independent of any itinerary); each: { id, ko, en, cat, region, ll, desc, tips, visitMin, family, q, approx?, src[] }
-  const POIS = DATA.pois || [];
+  // region packs: { id, ko, en, center [lng, lat], zoom, courses?, note, pois[] }. A trip uses one or more packs.
+  // Musandam is Oman but sits behind its own border, so it is a pack of its own.
+  const PACKS = DATA.packs || [];
+  const packById = Object.fromEntries(PACKS.map(k => [k.id, k]));
+  const COURSE_PACK = (PACKS.find(k => k.courses) || PACKS[0] || { id: "oman" }).id;   // the built-in courses and road network belong to this pack
+  // reference attractions (independent of any itinerary); each: { id, ko, en, cat, region, ll, desc, tips, visitMin, family, q, approx?, src[], pack }
+  const POIS = PACKS.flatMap(k => (k.pois || []).map(P => ({ ...P, pack: k.id })));
   const poiById = Object.fromEntries(POIS.map(p => [p.id, p]));
   const PCAT = {
     culture: { ko: "문화·도시", ic: "🕌", c: "#f59e0b" }, fort: { ko: "요새·유적", ic: "🏰", c: "#e0703f" },
@@ -703,21 +735,48 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
   let mode = "course";
   let course = COURSES.find(c => c.def) || COURSES[0];
   let dayIdx = null;
-  // saved plans: { id: { name, pts, start, date, updated } }; one of them is open as `plan`
+  // trips (projects): saved.trips = { id: { name, regions: [pack ids], status, courses?, plans: { id: { name, pts, start, date, pad, updated } }, planId, seeded, created, updated } }
+  // one trip is open as `trip`, and one of its plans as `plan`. Before trips existed (v1) the plans lived in saved.plans.
   const fixPts = pts => pts.forEach(p => { if (!p.stay) { p.stay = p.night ? { mode: "at", min: 30, nights: 1, at: p.next || "08:00" } : { mode: p.dw ? "dur" : "pass", min: p.dw || 30, nights: 1, at: "08:00" }; delete p.night; delete p.next; delete p.dw; } });
   const newPlanId = () => "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  if (!saved.plans || typeof saved.plans !== "object") saved.plans = {};
-  Object.entries(saved.plans).forEach(([id, pl]) => { if (!pl || !Array.isArray(pl.pts)) delete saved.plans[id]; });
-  if (saved.plan && Array.isArray(saved.plan.pts) && saved.plan.pts.length && !Object.keys(saved.plans).length) {
-    const id = newPlanId(); saved.plans[id] = { name: "내 플랜", pts: saved.plan.pts, start: saved.plan.start, updated: Date.now() }; saved.planId = id;
+  const newTripId = () => "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const TSTAT = { idea: "구상 중", plan: "준비 중", done: "다녀옴" };
+  const okPlans = o => { const r = {}; if (o && typeof o === "object") Object.entries(o).forEach(([id, pl]) => { if (pl && Array.isArray(pl.pts)) r[id] = pl; }); return r; };
+  const recentIn = t => Object.entries(t.plans).sort((a, b) => (b[1].updated || 0) - (a[1].updated || 0))[0][0];
+  const defaultTrip = plans => ({ name: "오만 로드트립", regions: [COURSE_PACK], courses: true, status: "plan", plans: plans || {}, seeded: [], created: Date.now() });
+  if (!saved.trips || typeof saved.trips !== "object") saved.trips = {};
+  if (!Object.keys(saved.trips).length) {   // v1 → trips: everything so far becomes the first trip
+    const plans = okPlans(saved.plans);
+    if (saved.plan && Array.isArray(saved.plan.pts) && saved.plan.pts.length && !Object.keys(plans).length) plans[newPlanId()] = { name: "내 플랜", pts: saved.plan.pts, start: saved.plan.start, updated: Date.now() };
+    const id = newTripId();
+    saved.trips[id] = { ...defaultTrip(plans), planId: saved.planId, seeded: Array.isArray(saved.seeded) ? saved.seeded : [] };
+    saved.tripId = id;
   }
-  delete saved.plan;
-  if (!Object.keys(saved.plans).length) { const id = newPlanId(); saved.plans[id] = { name: "내 플랜", pts: [], updated: Date.now() }; saved.planId = id; }
-  const recentPlanId = () => Object.entries(saved.plans).sort((a, b) => (b[1].updated || 0) - (a[1].updated || 0))[0][0];
-  if (!saved.plans[saved.planId]) saved.planId = recentPlanId();
-  let plan = saved.plans[saved.planId];
-  Object.values(saved.plans).forEach(pl => fixPts(pl.pts));
-  let pid = Math.max(0, ...Object.values(saved.plans).flatMap(pl => pl.pts.map(p => p.id || 0)));
+  delete saved.plan; delete saved.plans; delete saved.planId; delete saved.seeded;
+  function fixTrip(t) {
+    t.name = String(t.name || "여행").slice(0, 40);
+    t.plans = okPlans(t.plans);
+    t.regions = [...new Set(Array.isArray(t.regions) ? t.regions : [])].filter(r => packById[r]);
+    if (!t.regions.length) t.regions = [COURSE_PACK];
+    if (!TSTAT[t.status]) t.status = "plan";
+    if (!Array.isArray(t.seeded)) t.seeded = [];
+    if (!Object.keys(t.plans).length) { const id = newPlanId(); t.plans[id] = { name: "내 플랜", pts: [], updated: Date.now() }; t.planId = id; }
+    if (!t.plans[t.planId]) t.planId = recentIn(t);
+    Object.values(t.plans).forEach(pl => fixPts(pl.pts));
+    return t;
+  }
+  Object.entries(saved.trips).forEach(([id, t]) => { if (!t || typeof t !== "object") delete saved.trips[id]; else fixTrip(t); });
+  if (!Object.keys(saved.trips).length) { const id = newTripId(); saved.trips[id] = fixTrip(defaultTrip()); saved.tripId = id; }
+  const tripOrder = () => Object.entries(saved.trips).sort((a, b) => (a[1].created || 0) - (b[1].created || 0));
+  if (!saved.trips[saved.tripId]) saved.tripId = tripOrder()[0][0];
+  let trip = saved.trips[saved.tripId];
+  const recentPlanId = () => recentIn(trip);
+  let plan = trip.plans[trip.planId];
+  let pid = Math.max(0, ...Object.values(saved.trips).flatMap(t => Object.values(t.plans).flatMap(pl => pl.pts.map(p => p.id || 0))));
+  const hasCourses = () => trip.regions.includes(COURSE_PACK);   // built-in course views only make sense for trips in mainland Oman
+  const inTrip = P => trip.regions.includes(P.pack);
+  const tripPois = () => POIS.filter(inTrip);
+  const regionsText = t => t.regions.map(r => packById[r].ko).join(" + ");
   let stopDays = {}, num = {};
   function computeCourse() {
     stopDays = {}; num = {}; let seq = 0;
@@ -1053,7 +1112,7 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
     if (viewOnly() === v) return;
     saved.ui.view = v; save(); paintViewBtns();
     insertAt = null; planUI.edit = null; planUI.del = false; closeCtx(); if (IW) IW.close();
-    renderWhen(); paint(); renderSheet(true);
+    renderWhen(); renderTripHead(); paint(); renderSheet(true);
   }
   $("viewBtn").addEventListener("click", () => setView(true));
   $("editBtn").addEventListener("click", () => setView(false));
@@ -1102,7 +1161,7 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
       let cls = `gm k-${s.kind}${s.opt ? " opt" : ""} g-${ds ? byId[course.days[ds[0]]].grp : "north"}`;
       if (!plan_) { if (!ds) cls += " off"; else if (dayIdx != null) cls += ds.includes(dayIdx) ? " named" : " dim"; }
       o.el.className = cls;
-      const show = !plan_ || !!saved.showPois;
+      const show = hasCourses() && (!plan_ || !!saved.showPois);
       if (!!o.m.map !== show) o.m.map = show ? map : null;
       if (s.kind === "visit") o.dot.textContent = s.opt ? "+" : (num[k] || "");
       if (plan_ || !ds) { setLab(o.lab, s.ko); return; }
@@ -1161,17 +1220,17 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
     if (!map) return;
     POIS.forEach(P => {
       const o = poiMarkers[P.id]; if (!o) return;
-      const show = poiOn() && poiCatOn(P.cat);
+      const show = inTrip(P) && poiOn() && poiCatOn(P.cat);
       if (show !== o.on) { o.m.map = show ? map : null; o.on = show; }
       if (show) o.el.classList.toggle("inplan", poiInPlan(P) >= 0);
     });
-    const vis = POIS.filter(P => poiCatOn(P.cat)).length;
+    const TP = tripPois(), vis = TP.filter(P => poiCatOn(P.cat)).length;
     $("poiBtn").setAttribute("aria-pressed", String(poiOn()));
-    $("poiCount").textContent = poiOn() ? vis : POIS.length;
+    $("poiCount").textContent = poiOn() ? vis : TP.length;
   }
   function renderPoiPop() {
-    const cnt = c => POIS.filter(P => P.cat === c).length;
-    $("poiPop").innerHTML = `<label class="pc"><input type="checkbox" data-poiall${poiOn() ? " checked" : ""}> 지도에 관광지 표시<small>${POIS.length}곳</small></label>
+    const TP = tripPois(), cnt = c => TP.filter(P => P.cat === c).length;
+    $("poiPop").innerHTML = `<label class="pc"><input type="checkbox" data-poiall${poiOn() ? " checked" : ""}> 지도에 관광지 표시<small>${TP.length}곳 · ${esc(regionsText(trip))}</small></label>
       ${Object.entries(PCAT).filter(([c]) => cnt(c)).map(([c, m]) => `<label class="pc"><input type="checkbox" data-pcat="${c}"${poiCatOn(c) ? " checked" : ""}${poiOn() ? "" : " disabled"}><span class="ic" style="--pc:${m.c}">${m.ic}</span>${m.ko}<small>${cnt(c)}</small></label>`).join("")}
       <div class="row2"><button type="button" class="mini" data-pcall>모두</button><button type="button" class="mini" data-pcnone>모두 끄기</button></div>
       <p class="note">핀을 누르면 설명과 함께 "플랜에 넣기"가 나와요. 노란 테두리는 지금 플랜에 들어 있는 곳이에요. 지도를 더 확대하면 이름이 보여요.</p>`;
@@ -1187,7 +1246,7 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
   $("poiMore").addEventListener("click", () => { const open = $("poiPop").hidden; if (open) renderPoiPop(); $("poiPop").hidden = !open; $("poiMore").setAttribute("aria-expanded", String(open));
     if (open) { $("visPop").hidden = true; $("visBtn").setAttribute("aria-expanded", "false"); } });
   $("visBtn").addEventListener("click", () => { $("poiPop").hidden = true; $("poiMore").setAttribute("aria-expanded", "false"); });
-  $("poiCount").textContent = POIS.length;
+  $("poiCount").textContent = tripPois().length;
 
   // where an attraction would fit in the open plan: the gap that adds the least straight-line detour
   function bestGap(ll) {
@@ -1476,31 +1535,31 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
     }
     return { nodes, legs, km, drive, end: nodes[nodes.length - 1].arr, days };
   }
-  function afterPlanChange() { plan.updated = Date.now(); save(); paint(); renderSheet(true); }
-  const uniqName = (base, except) => {
-    const names = new Set(Object.entries(saved.plans).filter(([id]) => id !== except).map(([, pl]) => pl.name));
+  function afterPlanChange() { plan.updated = trip.updated = Date.now(); save(); paint(); renderSheet(true); }
+  const uniqName = (base, except, t = trip) => {
+    const names = new Set(Object.entries(t.plans).filter(([id]) => id !== except).map(([, pl]) => pl.name));
     if (!names.has(base)) return base;
     for (let i = 2; ; i++) if (!names.has(`${base} (${i})`)) return `${base} (${i})`;
   };
-  function switchPlan(id) { saved.planId = id; plan = saved.plans[id]; insertAt = null; planUI.edit = null; planUI.del = false; save(); }
+  function switchPlan(id) { trip.planId = id; plan = trip.plans[id]; insertAt = null; planUI.edit = null; planUI.del = false; save(); }
   function addPlan(name, pts, start, date) {
     const id = newPlanId();
-    saved.plans[id] = { name: uniqName(name), pts, start, date: date || $("dDate").value || isoToday(), updated: Date.now() };
+    trip.plans[id] = { name: uniqName(name), pts, start, date: date || $("dDate").value || isoToday(), updated: Date.now() };
     switchPlan(id); return id;
   }
   function openPlan(id) { switchPlan(id); syncTime(); paint(); renderSheet(); if (plan.pts.length) fitView(); }
   function deletePlan(id) {
-    delete saved.plans[id];
-    if (!Object.keys(saved.plans).length) addPlan("내 플랜", []);
-    openPlan(saved.plans[saved.planId] ? saved.planId : recentPlanId());
+    delete trip.plans[id];
+    if (!Object.keys(trip.plans).length) addPlan("내 플랜", []);
+    openPlan(trip.plans[trip.planId] ? trip.planId : recentPlanId());
   }
   const planUI = { edit: null, del: false, share: false, msg: null, msgErr: false };   // edit: "saveas" | "rename" | "new"
-  if (!Array.isArray(saved.seeded)) saved.seeded = [];
-  COURSES.forEach(c => {
-    if (saved.seeded.includes(c.id)) return;
-    saved.plans[newPlanId()] = { name: uniqName(c.name), pts: coursePts(c, c.days.map((_, i) => i)), start: saved.time || "07:00", updated: 0, from: c.id };
-    saved.seeded.push(c.id);
-  });
+  // the built-in courses are copied in as plans of the first Oman trip (the one marked `courses`), once each
+  Object.values(saved.trips).filter(t => t.courses).forEach(t => COURSES.forEach(c => {
+    if (t.seeded.includes(c.id)) return;
+    t.plans[newPlanId()] = { name: uniqName(c.name, null, t), pts: coursePts(c, c.days.map((_, i) => i)), start: saved.time || "07:00", updated: 0, from: c.id };
+    t.seeded.push(c.id);
+  }));
   save();
 
   // points along a leg at every hour of driving
@@ -1666,7 +1725,13 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
     if (lls.length === 1) { map.panTo(LL(lls[0])); map.setZoom(Math.max(map.getZoom(), 10)); return; }
     map.fitBounds(b, { top: 50, right: 50, bottom: mode === "plan" ? 90 : 50, left: 50 });
   }
+  function fitRegion() {   // an empty plan: show the trip's region(s)
+    if (!map) return;
+    const ks = trip.regions.map(r => packById[r]);
+    if (ks.length === 1) { map.panTo(LL(ks[0].center)); map.setZoom(ks[0].zoom); } else fitLL(ks.map(k => k.center));
+  }
   function fitView() {
+    if (mode === "plan" && !plan.pts.length) { fitRegion(); return; }
     if (mode === "plan") { fitLL([...plan.pts.map(p => p.ll), ...planSchedule().legs.flatMap(l => l.path || [])]); return; }
     const ids = dayIdx == null ? course.days : [course.days[dayIdx]];
     fitLL(ids.flatMap(id => [...byId[id].polysLL.flat(), ...byId[id].stops.map(k => S[k].ll)]));
@@ -1679,15 +1744,15 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
   function setMode(m) {
     if (mode === m) { syncTime(); return; }
     mode = m; syncTime(); if (IW) IW.close(); paint(); renderChips(); renderSheet();
-    if (m === "course") fitView(); else if (plan.pts.length) fitView();
+    if (m === "course" || plan.pts.length) fitView(); else if (!hasCourses()) fitRegion();
   }
   function select(cid, idx) {
+    if (!hasCourses()) { setMode("plan"); return; }
     const changed = course.id !== cid;
     course = courseById[cid] || COURSES[0];
     dayIdx = idx == null || idx < 0 || idx >= course.days.length ? null : idx;
     if (changed || !Object.keys(stopDays).length) computeCourse();
     mode = "course"; syncTime();
-    $("sub").textContent = `두바이 출발 · ${course.name}`;
     if (IW) IW.close();
     paint(); renderChips(); renderSheet(); fitView();
   }
@@ -1702,9 +1767,10 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
   const pencil = '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>';
   function renderChips() {
     const el = $("days");
-    el.innerHTML = `<button class="chip plan" type="button" data-plan aria-pressed="${mode === "plan"}">${pencil}직접 짜기</button><span class="sep"></span>` +
+    renderTripHead();
+    el.innerHTML = `<button class="chip plan" type="button" data-plan aria-pressed="${mode === "plan"}">${pencil}직접 짜기</button>` + (!hasCourses() ? "" : `<span class="sep"></span>` +
       COURSES.map(c => `<button class="chip view${c === course && mode === "course" ? " cur" : ""}" type="button" data-c="${c.id}" aria-pressed="${mode === "course" && c === course && dayIdx == null}">${esc(c.label)}</button>`).join("") +
-      (mode === "course" ? `<span class="sep"></span>` + course.days.map((id, i) => `<button class="chip" type="button" data-i="${i}" aria-pressed="${dayIdx === i}"><span class="sw" style="background:${legColor(i)}"></span>${i + 1}일차</button>`).join("") : "");
+      (mode === "course" ? `<span class="sep"></span>` + course.days.map((id, i) => `<button class="chip" type="button" data-i="${i}" aria-pressed="${dayIdx === i}"><span class="sw" style="background:${legColor(i)}"></span>${i + 1}일차</button>`).join("") : ""));
     el.querySelector("[data-plan]").addEventListener("click", () => setMode("plan"));
     el.querySelectorAll("[data-c]").forEach(b => b.addEventListener("click", () => select(b.dataset.c, null)));
     el.querySelectorAll("[data-i]").forEach(b => b.addEventListener("click", () => select(course.id, +b.dataset.i)));
@@ -1845,7 +1911,7 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
     if (!n) return "";
     const L = [], nameOf = p => p.name + (p.k && S[p.k] ? ` (${S[p.k].en})` : p.poi && poiById[p.poi] ? ` (${poiById[p.poi].en})` : "");
     const head = d => { const D = ps.days[d]; L.push(""); L.push(`### ${d + 1}일차 · ${dateLabel(dayDate(d))}${D ? ` · 운전 ${dur(D.drive)}` : ""}${D && D.sleep && d < ps.days.length - 1 ? ` · 숙박 ${D.sleep.p.name}` : ""}`); };
-    L.push(`# 오만 로드트립 일정 — ${plan.name}`, "");
+    L.push(`# ${trip.name} 일정 — ${plan.name}`, "");
     L.push(`- 출발: ${dt(ps.nodes[0].dep)} / 마지막 도착: ${dt(ps.end)} (${ps.days.length}일)`);
     L.push(`- 지점 ${n}곳, 총 운전 약 ${fmtN(Math.round(ps.km))}km · ${dur(ps.drive)}`);
     L.push(`- 시각은 오만 현지 시각(UTC+4, 두바이와 같음) 24시간제예요. 운전 시간·거리는 구글 경로 기준(교통 상황 제외)이고, "(추정)"은 내장 도로망으로 어림한 값이에요.`);
@@ -1896,7 +1962,7 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
     if (window.showSaveFilePicker) {
       try {
         const ext = name.split(".").pop();
-        const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: ext === "json" ? "오만 플랜 파일" : "텍스트", accept: { [type.split(";")[0]]: ["." + ext] } }] });
+        const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: ext === "json" ? "플랜 파일" : "텍스트", accept: { [type.split(";")[0]]: ["." + ext] } }] });
         const w = await h.createWritable(); await w.write(new Blob([text], { type })); await w.close(); return true;
       } catch (e) { if (e && e.name === "AbortError") return false; }
     }
@@ -1912,10 +1978,10 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
     }
   }
   function planFile(ids) {
-    const plans = ids.map(id => saved.plans[id]).filter(Boolean).map(pl => ({ name: pl.name, start: pl.start, date: pl.date, pad: pl.pad || 0, pts: pl.pts }));
+    const plans = ids.map(id => trip.plans[id]).filter(Boolean).map(pl => ({ name: pl.name, start: pl.start, date: pl.date, pad: pl.pad || 0, pts: pl.pts }));
     const routes = {};
     plans.forEach(pl => pl.pts.forEach((p, i) => { if (!i || pl.pts[i - 1].fly) return; const k = legKey(pl.pts[i - 1].ll, p.ll); if (routeCache[k]) routes[k] = routeCache[k]; }));
-    return JSON.stringify({ format: PLAN_FORMAT, version: 1, app: "오만 로드트립 플래너", exported: new Date().toISOString(), plans, routes });
+    return JSON.stringify({ format: PLAN_FORMAT, version: 1, app: "여행 플래너", trip: { name: trip.name, regions: trip.regions }, exported: new Date().toISOString(), plans, routes });
   }
   function shareMsg(msg, err) { planUI.msg = msg; planUI.msgErr = !!err; planUI.share = true; if (mode === "plan") renderSheet(true); clearTimeout(shareMsg.t); shareMsg.t = setTimeout(() => { planUI.msg = null; if (mode === "plan") renderSheet(true); }, 7000); }
   // loading a file never trusts its contents: every field is checked and rebuilt
@@ -1933,14 +1999,14 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
   }
   function importPlans(text) {
     let d; try { d = JSON.parse(text); } catch (e) { shareMsg("파일을 읽지 못했어요. 이 플래너에서 저장한 .json 파일인지 확인하세요.", true); return; }
-    if (!d || d.format !== PLAN_FORMAT || !Array.isArray(d.plans)) { shareMsg("오만 로드트립 플래너의 플랜 파일이 아니에요.", true); return; }
+    if (!d || d.format !== PLAN_FORMAT || !Array.isArray(d.plans)) { shareMsg("이 여행 플래너의 플랜 파일이 아니에요.", true); return; }
     let first = null, count = 0;
     d.plans.slice(0, 50).forEach(pl => {
       if (!pl || !Array.isArray(pl.pts)) return;
       const pts = pl.pts.slice(0, 200).map(cleanPt).filter(Boolean);
       if (!pts.length) return;
       const id = newPlanId();
-      saved.plans[id] = { name: uniqName(String(pl.name || "가져온 플랜").slice(0, 60)), pts, start: cleanHM(pl.start) || undefined, pad: isNum(pl.pad, 0, 50) ? Math.round(pl.pad) : 0,
+      trip.plans[id] = { name: uniqName(String(pl.name || "가져온 플랜").slice(0, 60)), pts, start: cleanHM(pl.start) || undefined, pad: isNum(pl.pad, 0, 50) ? Math.round(pl.pad) : 0,
         date: typeof pl.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(pl.date) ? pl.date : undefined, updated: Date.now() };
       first = first || id; count++;
     });
@@ -2000,13 +2066,13 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
     });
     rows.push(`<li class="leg eo"><span class="t"></span><span class="rail"></span><span class="body"><button class="ins" type="button" data-ins="${n}">+ 맨 뒤에 이어서 추가</button></span></li>`);
     const daysTable = ps.days.length && n >= 2 ? `<table class="days-t"><thead><tr><th>일차</th><th>운전</th><th>출발 → 마지막 도착</th><th>숙박</th></tr></thead><tbody>${ps.days.map(D => `<tr><td>${dateLabel(dayDate(D.d))}<small>${D.d + 1}일차</small></td><td class="${D.drive > DAY_BAD ? "bad" : D.drive > DAY_WARN ? "warn" : ""}">${dur(D.drive)}</td><td>${D.first != null ? clock(D.first) : "–"} → ${D.last != null ? clock(D.last) : "–"}</td><td>${D.sleep ? esc(D.sleep.p.name) : "–"}</td></tr>`).join("")}</tbody></table>` : "";
-    const plist = Object.entries(saved.plans).sort((a, b) => (b[1].updated || 0) - (a[1].updated || 0));
+    const plist = Object.entries(trip.plans).sort((a, b) => (b[1].updated || 0) - (a[1].updated || 0));
     const stamp = t => { if (!t) return ""; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${clock(d.getHours() * 60 + d.getMinutes())}`; };
     const ed = planUI.edit;
     const edDefault = ed === "rename" ? plan.name : ed === "saveas" ? uniqName(plan.name + " 사본") : uniqName("새 플랜");
     const planBar = `<div class="planbar">
-        <label class="pl-lab" for="planSel">저장된 플랜 ${plist.length}개</label>
-        <select id="planSel">${plist.map(([id, pl]) => `<option value="${id}"${id === saved.planId ? " selected" : ""}>${esc(pl.name)} · ${pl.pts.length}곳${pl.updated ? " · " + stamp(pl.updated) : pl.from ? " · 기본 코스" : ""}</option>`).join("")}${viewOnly() ? "" : `<option value="__new">+ 새 빈 플랜 만들기</option>`}</select>
+        <label class="pl-lab" for="planSel">이 여행의 플랜 ${plist.length}개</label>
+        <select id="planSel">${plist.map(([id, pl]) => `<option value="${id}"${id === trip.planId ? " selected" : ""}>${esc(pl.name)} · ${pl.pts.length}곳${pl.updated ? " · " + stamp(pl.updated) : pl.from ? " · 기본 코스" : ""}</option>`).join("")}${viewOnly() ? "" : `<option value="__new">+ 새 빈 플랜 만들기</option>`}</select>
         <div class="pl-btns eo"><button class="mini" type="button" data-saveas>다른 이름으로 저장</button><button class="mini" type="button" data-rename>이름 바꾸기</button><button class="mini${planUI.del ? " danger" : ""}" type="button" data-delplan>${planUI.del ? "한 번 더 누르면 삭제" : "삭제"}</button></div>
         ${ed ? `<form class="pl-name" id="plName"><label for="plNameIn">${ed === "rename" ? "새 이름" : ed === "saveas" ? "다른 이름으로 저장 · 지금 플랜을 복사해요" : "새 빈 플랜 이름"}</label><div><input id="plNameIn" maxlength="40" value="${esc(edDefault)}" autocomplete="off"><button class="mini" type="submit">${ed === "rename" ? "바꾸기" : "저장"}</button><button class="mini" type="button" data-plcancel>취소</button></div></form>` : ""}
       </div>`;
@@ -2015,7 +2081,7 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
         <div class="sh-group"><b>다시 불러올 수 있는 플랜 파일(.json) · 백업·공유용</b><div><button class="mini" type="button" data-expjson${n ? "" : " disabled"}>이 플랜 저장</button><button class="mini" type="button" data-expall>모든 플랜 저장 (${plist.length}개)</button><button class="mini" type="button" data-imp>파일 불러오기</button></div></div>
         ${planUI.msg ? `<p class="sh-msg${planUI.msgErr ? " err" : ""}">${esc(planUI.msg)}</p>` : `<p class="sh-msg" style="background:none;padding:0;color:var(--muted)">받은 플랜 파일은 "파일 불러오기"를 누르거나 이 창에 끌어다 놓으면 목록에 추가돼요. 지금 플랜은 바뀌지 않아요.</p>`}
       </div></details>`;
-    sheet.innerHTML = `<p class="eyebrow">직접 짜기</p>${planBar}${shareBox}<h2>${esc(plan.name)}</h2>
+    sheet.innerHTML = `<p class="eyebrow">${esc(trip.name)} · 직접 짜기</p>${planBar}${shareBox}<h2>${esc(plan.name)}</h2>
       ${n >= 2 ? (() => { const own = plan.pts.filter((q, qi) => qi > 0 && q.pad != null).length;
         return `<div class="padctl"><label for="planPad">운전 시간 여유</label><select id="planPad">${PADS.map(v => `<option value="${v}"${v === planPad() ? " selected" : ""}>+${v}%</option>`).join("")}</select>
           <span class="out">모든 구간의 구글 예상 운전 시간에 더해요${own ? ` · 구간별로 따로 정한 곳 ${own}개` : " · 구간마다 따로 정할 수도 있어요"}</span>${own ? `<button class="mini eo" type="button" data-padreset>모두 일괄로 되돌리기</button>` : ""}</div>`; })() : ""}
@@ -2024,8 +2090,8 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
       <form class="psearch" id="psearch"><input id="pq" type="search" value="${esc(searchQ)}" placeholder="장소 이름으로 찾기 (예: Anantara Jabal Akhdar)" aria-label="장소 검색"><button type="submit">찾기</button></form>
       ${searchMsg ? `<p class="src">${esc(searchMsg)}</p>` : ""}
       ${searchRes && searchRes.length ? `<ul class="presults">${searchRes.map((r, x) => `<li><button type="button" class="pr-go" data-go="${x}"><b>${esc(r.name)}</b><small>${esc(r.addr)}</small></button><button type="button" class="mini eo" data-addr="${x}">${insertAt != null ? `${insertAt}번 뒤에 넣기` : "플랜에 추가"}</button></li>`).join("")}</ul>` : ""}
-      <label class="poitoggle"><input type="checkbox" data-pois${saved.showPois ? " checked" : ""}> 코스 추천 장소 핀도 지도에 보기</label>
-      <div class="btnrow eo"><button class="mini" type="button" data-loadc>${esc(course.label)} 코스를 새 플랜으로 불러오기</button>${n ? `<button class="mini" type="button" data-undo>마지막 지점 지우기</button><button class="mini" type="button" data-clear>모두 지우기</button>` : ""}</div>
+      ${hasCourses() ? `<label class="poitoggle"><input type="checkbox" data-pois${saved.showPois ? " checked" : ""}> 코스 추천 장소 핀도 지도에 보기</label>` : ""}
+      <div class="btnrow eo">${hasCourses() ? `<button class="mini" type="button" data-loadc>${esc(course.label)} 코스를 새 플랜으로 불러오기</button>` : ""}${n ? `<button class="mini" type="button" data-undo>마지막 지점 지우기</button><button class="mini" type="button" data-clear>모두 지우기</button>` : ""}</div>
       ${n ? "" : `<div class="empty vo">빈 플랜이에요. 지점을 넣으려면 위쪽에서 <b>편집</b>을 누르세요.</div><div class="empty eo"><b>지도에서 오른쪽 클릭하면 "여기서 출발 / 맨 뒤에 추가" 메뉴가 나와요.</b> 실수로 들어가지 않게 왼쪽 클릭만으로는 추가되지 않아요. 지도를 충분히 확대해서 리조트·식당 위를 오른쪽 클릭하면 구글에 등록된 이름으로 들어가요(왼쪽 클릭은 이름 카드만 보여줘요). 관광지 핀이나 위 검색창으로도 넣을 수 있어요. 그다음엔 이렇게 고쳐요.<br>· 경로 선이나 1시간 표시를 오른쪽 클릭하면 그 구간에 경유지를 넣는 메뉴가 나와요.<br>· 목록의 <b>+ 이 사이에 넣기</b>를 누른 뒤에는 지도를 왼쪽 클릭해도 그 자리에 들어가요.<br>· 번호 핀을 오른쪽 클릭하면 삭제할 수 있고, 끌어서 옮길 수도 있어요. 머무는 시간이나 출발 시각을 바꾸면 뒤쪽 시간이 모두 다시 계산돼요.</div>`}
       ${links.length ? `<div class="navs">${links.map((l, x) => `<a class="navbtn" href="${l.href}" target="_blank" rel="noopener"><span>${links.length > 1 ? `길찾기 ${x + 1}/${links.length}` : "구글 지도 길찾기"}<small>${esc(l.label)}</small></span>${navIcon}</a>`).join("")}</div>` : ""}
       ${n ? `<p class="sec">시간표 · 구간마다 선 색이 달라요 · 지도의 점은 1시간마다 지나는 곳 (시각 · 그 구간 출발 후 km)<span class="eo"> · 추가는 지도에서 오른쪽 클릭</span></p><ol class="tl">${rows.join("")}</ol>` : ""}
@@ -2056,16 +2122,16 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
     sheet.querySelectorAll("[data-del]").forEach(el => el.addEventListener("click", () => { const i = idx(el.dataset.del); if (i > 0) plan.pts[i - 1].fly = false; plan.pts.splice(i, 1); afterPlanChange(); }));
     const u = sheet.querySelector("[data-undo]"); if (u) u.addEventListener("click", () => { plan.pts.pop(); afterPlanChange(); });
     const c = sheet.querySelector("[data-clear]"); if (c) c.addEventListener("click", () => { plan.pts = []; insertAt = null; afterPlanChange(); });
-    sheet.querySelector("[data-loadc]").addEventListener("click", () => loadCourseIntoPlan(null));
+    if (sheet.querySelector("[data-loadc]")) sheet.querySelector("[data-loadc]").addEventListener("click", () => loadCourseIntoPlan(null));
     if ($("planPad")) $("planPad").addEventListener("change", e => { plan.pad = +e.target.value; afterPlanChange(); });
     const pr = sheet.querySelector("[data-padreset]"); if (pr) pr.addEventListener("click", () => { plan.pts.forEach(q => { delete q.pad; }); afterPlanChange(); });
     sheet.querySelectorAll("[data-legpad]").forEach(el => el.addEventListener("change", () => { const q = plan.pts.find(x => x.id === +el.dataset.legpad); if (!q) return; if (el.value === "") delete q.pad; else q.pad = +el.value; afterPlanChange(); }));
     $("shareBox").addEventListener("toggle", e => { planUI.share = e.target.open; });
     const sb = $("shareBox");
-    sb.querySelector("[data-exptxt]").addEventListener("click", async () => { if (await download(`오만일정_${fileSafe(plan.name)}_${stampYMD()}.txt`, planText(), "text/plain;charset=utf-8")) shareMsg("텍스트 파일을 저장했어요. AI 채팅에 파일째 올리거나 내용을 붙여 넣으면 돼요."); });
+    sb.querySelector("[data-exptxt]").addEventListener("click", async () => { if (await download(`${fileSafe(trip.name)}_일정_${fileSafe(plan.name)}_${stampYMD()}.txt`, planText(), "text/plain;charset=utf-8")) shareMsg("텍스트 파일을 저장했어요. AI 채팅에 파일째 올리거나 내용을 붙여 넣으면 돼요."); });
     sb.querySelector("[data-copytxt]").addEventListener("click", async () => { const ok = await copyText(planText()); shareMsg(ok ? "일정 텍스트를 복사했어요. AI 채팅창에 붙여 넣으세요." : "복사가 안 됐어요. '텍스트 파일로 저장'을 써 주세요.", !ok); });
-    sb.querySelector("[data-expjson]").addEventListener("click", async () => { if (await download(`오만플랜_${fileSafe(plan.name)}_${stampYMD()}.json`, planFile([saved.planId]), "application/json")) shareMsg("플랜 파일을 저장했어요. 받는 사람은 이 플래너 HTML에서 '파일 불러오기'로 열면 돼요."); });
-    sb.querySelector("[data-expall]").addEventListener("click", async () => { if (await download(`오만플랜_전체_${stampYMD()}.json`, planFile(plist.map(([id]) => id)), "application/json")) shareMsg(`플랜 ${plist.length}개를 한 파일로 저장했어요.`); });
+    sb.querySelector("[data-expjson]").addEventListener("click", async () => { if (await download(`${fileSafe(trip.name)}_플랜_${fileSafe(plan.name)}_${stampYMD()}.json`, planFile([trip.planId]), "application/json")) shareMsg("플랜 파일을 저장했어요. 받는 사람은 이 플래너 HTML에서 '파일 불러오기'로 열면 돼요."); });
+    sb.querySelector("[data-expall]").addEventListener("click", async () => { if (await download(`${fileSafe(trip.name)}_플랜_전체_${stampYMD()}.json`, planFile(plist.map(([id]) => id)), "application/json")) shareMsg(`플랜 ${plist.length}개를 한 파일로 저장했어요.`); });
     sb.querySelector("[data-imp]").addEventListener("click", () => $("importFile").click());
     sheet.querySelectorAll("[data-poiinfo]").forEach(el => el.addEventListener("click", () => { const P = poiById[el.dataset.poiinfo]; if (!P || !map) return; map.panTo(LL(P.ll)); showPoi(P.id); }));
     $("planSel").addEventListener("change", e => {
@@ -2077,13 +2143,13 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
     sheet.querySelector("[data-rename]").addEventListener("click", () => editMode("rename"));
     sheet.querySelector("[data-delplan]").addEventListener("click", () => {
       if (!planUI.del) { planUI.del = true; planUI.edit = null; renderSheet(true); setTimeout(() => { if (planUI.del) { planUI.del = false; if (mode === "plan") renderSheet(true); } }, 4000); return; }
-      deletePlan(saved.planId);
+      deletePlan(trip.planId);
     });
     const pf = $("plName");
     if (pf) {
       pf.addEventListener("submit", e => {
         e.preventDefault(); const name = $("plNameIn").value.trim(); if (!name) return;
-        if (planUI.edit === "rename") { plan.name = uniqName(name, saved.planId); planUI.edit = null; afterPlanChange(); return; }
+        if (planUI.edit === "rename") { plan.name = uniqName(name, trip.planId); planUI.edit = null; afterPlanChange(); return; }
         if (planUI.edit === "saveas") addPlan(name, JSON.parse(JSON.stringify(plan.pts)), plan.start, plan.date);
         else addPlan(name, [], plan.start, plan.date);
         afterPlanChange(); syncTime();
@@ -2091,7 +2157,7 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
       sheet.querySelector("[data-plcancel]").addEventListener("click", () => { planUI.edit = null; renderSheet(true); });
       $("plNameIn").addEventListener("keydown", e => { if (e.key === "Escape") { planUI.edit = null; renderSheet(true); } });
     }
-    sheet.querySelector("[data-pois]").addEventListener("change", e => { saved.showPois = e.target.checked; save(); paint(); });
+    if (sheet.querySelector("[data-pois]")) sheet.querySelector("[data-pois]").addEventListener("change", e => { saved.showPois = e.target.checked; save(); paint(); });
     $("psearch").addEventListener("submit", e => { e.preventDefault(); runSearch($("pq").value); });
     sheet.querySelectorAll("[data-go]").forEach(el => el.addEventListener("click", () => { const r = searchRes[+el.dataset.go]; if (r && map) { map.panTo(LL(r.ll)); map.setZoom(Math.max(map.getZoom(), 14)); } }));
     sheet.querySelectorAll("[data-addr]").forEach(el => el.addEventListener("click", () => { const r = searchRes[+el.dataset.addr]; if (!r) return; addPoint({ ll: r.ll, placeId: r.id, name: r.name }); if (map) map.panTo(LL(r.ll)); }));
@@ -2105,6 +2171,75 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
     sheet.querySelectorAll("[data-leg]").forEach(el => { el.addEventListener("mouseenter", () => hiLeg(el.dataset.leg, true)); el.addEventListener("mouseleave", () => hiLeg(el.dataset.leg, false)); });
     sheet.scrollTop = keep ? top : 0;
   }
+
+  // ---------- trips (projects) ----------
+  function renderTripHead() {
+    const opts = tripOrder().map(([id, t]) => `<option value="${id}"${id === saved.tripId ? " selected" : ""}>${esc(t.name)}${t.status === "done" && id !== saved.tripId ? " · 다녀옴" : ""}</option>`).join("");
+    $("tripSel").innerHTML = opts + (viewOnly() ? "" : `<option value="__new">+ 새 여행 만들기</option>`);
+    $("sub").textContent = mode === "course" && hasCourses() ? `두바이 출발 · ${course.name}` : `${regionsText(trip)} · ${TSTAT[trip.status]} · 플랜 ${Object.keys(trip.plans).length}개`;
+    document.title = `${trip.name} · 여행 플래너`;
+  }
+  function switchTrip(id) {
+    if (!saved.trips[id]) return;
+    saved.tripId = id; trip = saved.trips[id]; plan = trip.plans[trip.planId];
+    insertAt = null; planUI.edit = null; planUI.del = false; searchRes = null; searchMsg = ""; closeCtx(); if (IW) IW.close();
+    save();
+    if (!hasCourses()) mode = "plan";
+    syncTime(); paint(); renderChips(); renderSheet(); fitView();
+    if (!$("poiPop").hidden) renderPoiPop();
+  }
+  const tripUI = { id: null, del: false };   // id: the trip being edited, null = a new one
+  function openTripPanel(id) {
+    const t = id ? saved.trips[id] : null;
+    tripUI.id = id; tripUI.del = false;
+    $("tripTitle").textContent = t ? "여행 설정" : "새 여행";
+    $("tripSave").textContent = t ? "저장" : "만들기";
+    $("tripName").value = t ? t.name : "";
+    const regs = t ? t.regions : [];
+    $("tripRegions").innerHTML = PACKS.map(k => `<label class="treg"><input type="checkbox" value="${k.id}"${regs.includes(k.id) ? " checked" : ""}><b>${esc(k.ko)}</b><small>관광지 ${(k.pois || []).length}곳${k.courses ? " · 기본 코스 있음" : ""}${k.note ? " · " + esc(k.note) : ""}</small></label>`).join("");
+    $("tripStatus").innerHTML = Object.entries(TSTAT).map(([v, ko]) => `<option value="${v}"${(t ? t.status : "idea") === v ? " selected" : ""}>${ko}</option>`).join("");
+    $("tripDel").hidden = !t;
+    paintTripDel();
+    $("tripErr").hidden = true;
+    $("tripPanel").hidden = false; $("tripName").focus();
+  }
+  function paintTripDel() {
+    const t = tripUI.id && saved.trips[tripUI.id], n = t ? Object.keys(t.plans).length : 0, last = Object.keys(saved.trips).length <= 1;
+    $("tripDel").disabled = last; $("tripDel").title = last ? "여행이 하나뿐이라 지울 수 없어요" : "";
+    $("tripDel").classList.toggle("danger", tripUI.del);
+    $("tripDel").textContent = tripUI.del ? `한 번 더 누르면 플랜 ${n}개와 함께 삭제` : "여행 삭제";
+  }
+  const closeTripPanel = () => { $("tripPanel").hidden = true; renderTripHead(); };
+  $("tripSel").addEventListener("change", e => {
+    if (e.target.value === "__new") { e.target.value = saved.tripId; openTripPanel(null); return; }
+    switchTrip(e.target.value);
+  });
+  $("tripEditBtn").addEventListener("click", () => openTripPanel(saved.tripId));
+  $("tripCancel").addEventListener("click", closeTripPanel);
+  $("tripPanel").addEventListener("keydown", e => { if (e.key === "Escape") closeTripPanel(); });
+  $("tripForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const name = $("tripName").value.trim().slice(0, 40), regions = [...$("tripRegions").querySelectorAll("input:checked")].map(x => x.value), status = $("tripStatus").value;
+    const err = !name ? "이름을 넣어 주세요." : !regions.length ? "지역을 하나 이상 골라 주세요." : null;
+    if (err) { $("tripErr").textContent = err; $("tripErr").hidden = false; return; }
+    if (tripUI.id) {
+      const t = saved.trips[tripUI.id]; Object.assign(t, { name, regions, status, updated: Date.now() });
+      $("tripPanel").hidden = true; switchTrip(tripUI.id);
+    } else {
+      const id = newTripId(), pl = newPlanId();
+      saved.trips[id] = { name, regions, status, plans: { [pl]: { name: "내 플랜", pts: [], date: $("dDate").value || isoToday(), updated: Date.now() } }, planId: pl, seeded: [], created: Date.now(), updated: Date.now() };
+      $("tripPanel").hidden = true; switchTrip(id);
+      if (mode !== "plan") setMode("plan");
+    }
+  });
+  $("tripDel").addEventListener("click", () => {
+    if (!tripUI.id || Object.keys(saved.trips).length <= 1) return;
+    if (!tripUI.del) { tripUI.del = true; paintTripDel(); setTimeout(() => { tripUI.del = false; if (!$("tripPanel").hidden) paintTripDel(); }, 4000); return; }
+    delete saved.trips[tripUI.id];
+    $("tripPanel").hidden = true;
+    switchTrip(saved.trips[saved.tripId] ? saved.tripId : tripOrder()[0][0]);
+  });
+  renderTripHead();
 
   // ---------- Google Maps loading ----------
   // opened from a web address (e.g. GitHub Pages) rather than a file on disk: the key can be locked to this address
@@ -2148,7 +2283,7 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
     legState.clear();   // estimates made before Google loaded should now be re-asked
     try { const pl = await google.maps.importLibrary("places"); PlaceCls = pl.Place || null; RankPref = pl.SearchNearbyRankPreference || null; } catch (e) { PlaceCls = null; }
     map = new maps.Map($("map"), {
-      center: { lat: 21.6, lng: 56.6 }, zoom: 6, mapId: "DEMO_MAP_ID", mapTypeId: "hybrid",
+      center: LL(packById[trip.regions[0]].center), zoom: packById[trip.regions[0]].zoom, mapId: "DEMO_MAP_ID", mapTypeId: "hybrid",
       mapTypeControl: true, mapTypeControlOptions: { mapTypeIds: ["hybrid", "satellite", "roadmap", "terrain"] },
       streetViewControl: false, fullscreenControl: true, clickableIcons: true, gestureHandling: "greedy",
       isFractionalZoomEnabled: true, zoomControl: !CtlPos, scrollwheel: false,     // our own +/- and wheel (finer steps) replace Google's
@@ -2164,7 +2299,7 @@ body.dropping::after { content: "플랜 파일(.json)을 놓으면 불러와요"
     map.addListener("zoom_changed", () => { closeCtx(); $("map").classList.toggle("zin", map.getZoom() >= 10); $("map").classList.toggle("zin2", map.getZoom() >= 12); relayoutLegs(); });
     buildStopMarkers(); buildPoiMarkers();
     const hash = (location.hash || "").slice(1), m = /^(c\d+[a-z]?)(?:d(\d))?$/.exec(hash);
-    if (hash === "plan") { computeCourse(); select(course.id, null); setMode("plan"); }
+    if (hash === "plan" || !hasCourses()) { computeCourse(); mode = "plan"; syncTime(); paint(); renderChips(); renderSheet(); fitView(); }
     else select(m && courseById[m[1]] ? m[1] : course.id, m && m[2] ? +m[2] - 1 : null);
   }
 
